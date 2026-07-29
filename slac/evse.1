@@ -57,10 +57,18 @@ Skip the step which sets the Network Membership Key and focus on sounding only.
 
 .TP
 -\fBm \fIaddress\fR
-Select the EVSE-PLC modem to talk to by its Ethernet MAC address.
-Local management messages (in particular \fBCM_SET_KEY.REQ\fR) are addressed to this modem.
-The default is the Qualcomm Atheros local device address "\fB00:B0:52:00:00:01\fR", which any single attached modem answers to.
-Specify the actual modem MAC address when several PLC modems are attached to the same host interface and you want to direct this session at one specific modem.
+Bind this session to one EVSE-PLC modem, identified by its Ethernet MAC address.
+The default is the Qualcomm Atheros local device address "\fB00:B0:52:00:00:01\fR", which every attached modem answers to; specify the actual modem MAC address when several PLC modems share one host interface.
+.IP
+Giving this option has three effects.
+Local management messages (in particular \fBCM_SET_KEY.REQ\fR) are addressed to this modem instead of to the local device address.
+Incoming \fBCM_SET_KEY.CNF\fR is accepted only from this modem.
+Incoming \fBCM_ATTEN_PROFILE.IND\fR is accepted only from this modem, so that the signal level attenuation reported in \fBCM_ATTEN_CHAR.IND\fR reflects what this modem measured and not what a neighbouring modem measured through crosstalk.
+.IP
+Only messages that the modem itself originates carry the modem address and can therefore be filtered this way.
+SLAC messages relayed from the vehicle (\fBCM_SLAC_PARM.REQ\fR, \fBCM_START_ATTEN_CHAR.IND\fR, \fBCM_MNBC_SOUND.IND\fR, \fBCM_ATTEN_CHAR.RSP\fR, \fBCM_SLAC_MATCH.REQ\fR) carry the vehicle address as source and give no indication which modem relayed them.
+Outbound SLAC messages likewise cannot be steered to one modem: every attached modem relays them onto the powerline.
+Note also that all instances sharing a host interface share its MAC address, so a vehicle cannot tell them apart; run each instance on its own MAC address (for example on separate macvlan interfaces) if the vehicle has to select between them.
 
 .TP
 .RB - l

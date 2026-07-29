@@ -57,10 +57,14 @@ Skip the step which sets the Network Membership Key and focus on sounding only.
 
 .TP
 -\fBm \fIaddress\fR
-Select the PEV-PLC modem to talk to by its Ethernet MAC address.
-Local management messages (in particular \fBCM_SET_KEY.REQ\fR) are addressed to this modem.
-The default is the Qualcomm Atheros local device address "\fB00:B0:52:00:00:01\fR", which any single attached modem answers to.
-Specify the actual modem MAC address when several PLC modems are attached to the same host interface and you want to direct this session at one specific modem.
+Bind this session to one PEV-PLC modem, identified by its Ethernet MAC address.
+The default is the Qualcomm Atheros local device address "\fB00:B0:52:00:00:01\fR", which every attached modem answers to; specify the actual modem MAC address when several PLC modems share one host interface.
+.IP
+Giving this option addresses local management messages (in particular \fBCM_SET_KEY.REQ\fR) to this modem instead of to the local device address, and accepts the resulting \fBCM_SET_KEY.CNF\fR only from this modem.
+.IP
+Only messages that the modem itself originates carry the modem address and can therefore be filtered this way.
+SLAC messages relayed from the charging station (\fBCM_SLAC_PARM.CNF\fR, \fBCM_ATTEN_CHAR.IND\fR, \fBCM_SLAC_MATCH.CNF\fR) carry the EVSE address as source and give no indication which modem relayed them.
+Outbound sounding messages likewise cannot be steered to one modem: every attached modem relays them onto the powerline.
 
 .TP
 .RB - l

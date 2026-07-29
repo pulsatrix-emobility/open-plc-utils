@@ -137,7 +137,21 @@ signed evse_cm_mnbc_sound (struct session * session, struct channel * channel, s
 		else if (LE16TOH (homeplug->homeplug.MMTYPE) == (CM_ATTEN_PROFILE | MMTYPE_IND))
 		{
 			struct cm_atten_profile_indicate * indicate = (struct cm_atten_profile_indicate *) (message);
-			if (! memcmp (session->PEV_MAC, indicate->PEV_MAC, sizeof (session->PEV_MAC)))
+			if (_anyset (session->flags, SLAC_MODEM) && memcmp (channel->peer, indicate->ethernet.OSA, sizeof (channel->peer)))
+			{
+
+#if SLAC_DEBUG
+
+				if (_anyset (session->flags, SLAC_VERBOSE))
+				{
+					char string [256];
+					slac_debug (session, 0, __func__, "<-- CM_ATTEN_PROFILE.IND from foreign modem %s; ignored", HEXSTRING (string, indicate->ethernet.OSA));
+				}
+
+#endif
+
+			}
+			else if (! memcmp (session->PEV_MAC, indicate->PEV_MAC, sizeof (session->PEV_MAC)))
 			{
 				slac_debug (session, 0, __func__, "<-- CM_ATTEN_PROFILE.IND (%d)", session->sounds);
 
@@ -169,12 +183,13 @@ signed evse_cm_mnbc_sound (struct session * session, struct channel * channel, s
 		{
 			continue;
 		}
-		if (session->sounds > 0)
+		if (! session->sounds)
 		{
-			for (session->NumGroups = 0; session->NumGroups < SLAC_GROUPS; ++ session->NumGroups)
-			{
-				session->AAG [session->NumGroups] = AAG [session->NumGroups] / session->sounds;
-			}
+			return (slac_debug (session, session->exit, __func__, "No sounds heard by this modem; abandoning session"));
+		}
+		for (session->NumGroups = 0; session->NumGroups < SLAC_GROUPS; ++ session->NumGroups)
+		{
+			session->AAG [session->NumGroups] = AAG [session->NumGroups] / session->sounds;
 		}
 		return (0);
 	}

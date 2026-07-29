@@ -467,6 +467,7 @@ int main (int argc, char const * argv [])
 			{
 				error (1, errno, "%s", optarg);
 			}
+			_setbits (session.flags, SLAC_MODEM);
 			break;
 		case 'p':
 			profile = optarg;

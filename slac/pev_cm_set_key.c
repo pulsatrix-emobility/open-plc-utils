@@ -166,6 +166,12 @@ signed pev_cm_set_key (struct session * session, struct channel * channel, struc
 			slac_debug (session, session->exit, __func__, "Ignore MMTYPE 0x%04X", LE32TOH (confirm->homeplug.MMTYPE));
 			continue;
 		}
+		if (_anyset (session->flags, SLAC_MODEM) && memcmp (channel->peer, confirm->ethernet.OSA, sizeof (channel->peer)))
+		{
+			char string [256];
+			slac_debug (session, 0, __func__, "Ignore CM_SET_KEY.CNF from foreign modem %s", HEXSTRING (string, confirm->ethernet.OSA));
+			continue;
+		}
 		slac_debug (session, 0, __func__, "<-- CM_SET_KEY.CNF");
 		if (! confirm->RESULT)
 		{
