@@ -374,7 +374,7 @@ int main (int argc, char const * argv [])
 	extern struct channel channel;
 	static char const * optv [] =
 	{
-		"cCdi:Klp:qs:t:vx",
+		"cCdi:Klm:p:qs:t:vx",
 		"",
 		"Qualcomm Atheros Electric Vehicle Supply Equipment Emulator",
 		"c\tprint template configuration file on stdout",
@@ -392,6 +392,7 @@ int main (int argc, char const * argv [])
 #endif
 		"K\tstop after sounding finished",
 		"l\tdo not loop but exit after one run",
+		"m x\tPLC modem MAC address is (x) [00:B0:52:00:00:01]",
 		"p s\tconfiguration profile is (s) [" LITERAL (PROFILE) "]",
 		"s s\tconfiguration section is (s) [" LITERAL (SECTION) "]",
 		"q\tquiet mode",
@@ -460,6 +461,12 @@ int main (int argc, char const * argv [])
 			break;
 		case 'l':
 			dont_loop = 1;
+			break;
+		case 'm':
+			if (! hexencode (channel.peer, sizeof (channel.peer), optarg))
+			{
+				error (1, errno, "%s", optarg);
+			}
 			break;
 		case 'p':
 			profile = optarg;

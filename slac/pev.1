@@ -56,6 +56,13 @@ This option then takes precedence over either default.
 Skip the step which sets the Network Membership Key and focus on sounding only.
 
 .TP
+-\fBm \fIaddress\fR
+Select the PEV-PLC modem to talk to by its Ethernet MAC address.
+Local management messages (in particular \fBCM_SET_KEY.REQ\fR) are addressed to this modem.
+The default is the Qualcomm Atheros local device address "\fB00:B0:52:00:00:01\fR", which any single attached modem answers to.
+Specify the actual modem MAC address when several PLC modems are attached to the same host interface and you want to direct this session at one specific modem.
+
+.TP
 .RB - l
 Normally, this tool exits after one run. Use this parameter to loop indefinitely.
 Note, that this parameter has inverse logic compared to \fBevse\fR tool.
